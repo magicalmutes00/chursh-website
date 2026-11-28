@@ -72,7 +72,7 @@
         <div class="container">
             <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 py-lg-0">
                 <a href="index.html" class="navbar-brand">
-                    <h1 class="m-0 text-uppercase text-primary"><img class="favicon" src="./logo.jpeg">Church of our lady louders</h1>
+                    <h1 class="m-0 text-uppercase text-primary"><img class="favicon" src="./logo.jpeg">Church of Our Lady of Lourdes</h1>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
                     <span class="navbar-toggler-icon"></span>
@@ -107,7 +107,7 @@
 <div class="container-fluid pt-5">
     <div class="container">
         <div class="text-center mx-auto mb-5" style="max-width: 500px;">
-            <h5 class="d-inline-block text-primary text-uppercase border-bottom border-5">Contact As</h5>
+            <h5 class="d-inline-block text-primary text-uppercase border-bottom border-5">Contact Us</h5>
             <h1 class="display-4">Address</h1>
             <img class="img-fluid" src="./img/IMG-20240620-WA0018.jpg" alt="Card image cap">         
             <!--p>Capacity : 2000 persons with 325 dining at a time. Facility : Well equipped Sound Systems, Lighting , Generator for power Failure etc. Optional: : Traditional Vegetarian South Indian / North Indian break-fast, Lunch, Dinner and Buffet Service shall be arranged as per client's requirements. Usages: This auditorium for Marriages and Conferences.</p-->
@@ -151,22 +151,25 @@
         <div class="row justify-content-center position-relative" style="margin-top: -200px; z-index: 1;">
             <div class="col-lg-8">
                 <div class="bg-white rounded p-5 m-5 mb-0">
-                    <form action="connect.php" method="post">
+                    <form id="contactForm" action="connect.php" method="post">
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
-                                <input type="text" class="form-control bg-light border-0" placeholder="Your Name" style="height: 55px;" name="your name">
+                                <input type="text" class="form-control bg-light border-0" placeholder="Your Name" style="height: 55px;" name="name" required>
                             </div>
                             <div class="col-12 col-sm-6">
-                                <input type="email" class="form-control bg-light border-0" placeholder="Your Email" style="height: 55px;" name="emailid">
+                                <input type="email" class="form-control bg-light border-0" placeholder="Your Email" style="height: 55px;" name="email" required>
                             </div>
                             <div class="col-12">
-                                <input type="number" class="form-control bg-light border-0" placeholder="Mobile" style="height: 55px;" name="mobile no:">
+                                <input type="tel" class="form-control bg-light border-0" placeholder="Mobile" style="height: 55px;" name="mobile" required pattern="[0-9+\-\s()]+">
                             </div>
                             <div class="col-12">
-                                <textarea class="form-control bg-light border-0" rows="5" placeholder="Your Message" name="your message"></textarea>
+                                <textarea class="form-control bg-light border-0" rows="5" placeholder="Your Message" name="message" required></textarea>
                             </div>
                             <div class="col-12">
-                                <button class="btn btn-primary w-100 py-3" type="submit">Send Message</button>
+                                <button class="btn btn-primary w-100 py-3" type="submit" id="submitBtn">Send Message</button>
+                            </div>
+                            <div class="col-12">
+                                <div id="formMessage" class="alert d-none" role="alert"></div>
                             </div>
                         </div>
                     </form>
@@ -306,7 +309,7 @@
         <div class="container">
             <div class="row g-5">
                 <div class="col-md-6 text-center text-md-start">
-                    <p class="mb-md-0">&copy; <a class="text-primary" href="#">Church of our lady louders</a>. All Rights Reserved.</p>
+                    <p class="mb-md-0">&copy; <a class="text-primary" href="#">Church of Our Lady of Lourdes</a>. All Rights Reserved.</p>
                 </div>
                 <div class="col-md-6 text-center text-md-end">
                     <p class="mb-0">Designed by <a class="text-primary" href="">MAP CODING</a></p>
@@ -330,42 +333,6 @@
     <script src="lib/tempusdominus/js/moment.min.js"></script>
     <script src="lib/tempusdominus/js/moment-timezone.min.js"></script>
     <script src="lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js"></script>
-    <script>
-        document.querySelector('form').addEventListener('submit', function(event) {
-            var name = document.querySelector('input[name="your name"]').value.trim;
-            var email = document.querySelector('input[name="emailid"]').value.trim;
-            var mobile = document.querySelector('input[name="mobile no:"]').value.trim;
-            var message = document.querySelector('textarea[name="your message"]').value.trim;
-        
-            if (!name || !email || !mobile || !message) {
-                alert("Please fill in all fields.");
-                event.preventDefault();
-                return;
-            }
-        
-            // Basic email validation
-            var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailPattern.test(email)) {
-                alert("Please enter a valid email address.");
-                event.preventDefault();
-                return;
-            }
-        
-            // Basic mobile number validation
-            var mobilePattern = /^\d+$/;
-            if (!mobilePattern.test(mobile)) {
-                alert("Please enter a valid mobile number.");
-                event.preventDefault();
-                return;
-            }
-            // Basic send message validation
-            if (message.length < 10) {
-                alert("Please enter a message with at least 10 characters.");
-                event.preventDefault();
-                return;
-        });
-        </script>
-        
 
     <!-- Template Javascript -->
     <script src="js/main.js"></script>
