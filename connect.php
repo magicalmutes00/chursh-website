@@ -1,35 +1,61 @@
 <?php
+/**
+ * Contact Form Handler
+ * 
+ * This script processes contact form submissions securely.
+ * - Uses prepared statements to prevent SQL injection
+ * - Validates and sanitizes all input
+ * - Returns JSON responses for AJAX handling
+ */
+
+require_once 'config.php';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Retrieve form data
-    $name = trim($_POST['your name']);
-    $email = trim($_POST['emailid']);
-    $mobile = trim($_POST['mobile no:']);
-    $message = trim($_POST['your message']);
+    // Retrieve and sanitize form data
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $mobile = trim($_POST['mobile'] ?? '');
+    $message = trim($_POST['message'] ?? '');
 
     // Validate form data
     if (empty($name) || empty($email) || empty($mobile) || empty($message)) {
-        echo "All fields are required.";
-        exit;
+        jsonResponse(false, 'All fields are required.', [], 400);
     }
 
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        echo "Invalid email format.";
-        exit;
+    if (!isValidEmail($email)) {
+        jsonResponse(false, 'Invalid email format.', [], 400);
     }
 
-    if (!is_numeric($mobile)) {
-        echo "Invalid mobile number.";
-        exit;
+    if (!isValidMobile($mobile)) {
+        jsonResponse(false, 'Invalid mobile number.', [], 400);
     }
 
-    // Process the form data (e.g., save to database, send email, etc.)
-    // For demonstration, we'll just display the data
-    echo "<h2>Form Data Submitted:</h2>";
-    echo "Name: " . htmlspecialchars($name) . "<br>";
-    echo "Email: " . htmlspecialchars($email) . "<br>";
-    echo "Mobile: " . htmlspecialchars($mobile) . "<br>";
-    echo "Message: " . nl2br(htmlspecialchars($message)) . "<br>";
+    try {
+        // Get database connection
+        $pdo = getDbConnection();
+        
+        // Insert data using prepared statement (prevents SQL injection)
+        $stmt = $pdo->prepare("INSERT INTO contacts (name, email, mobile, message) VALUES (:name, :email, :mobile, :message)");
+        $stmt->execute([
+            ':name' => $name,
+            ':email' => $email,
+            ':mobile' => $mobile,
+            ':message' => $message
+        ]);
+        
+        // Return success response
+        jsonResponse(true, 'Thank you! Your message has been sent successfully.', [
+            'name' => sanitizeInput($name),
+            'email' => sanitizeInput($email),
+            'mobile' => sanitizeInput($mobile)
+        ], 200);
+        
+    } catch (PDOException $e) {
+        // Log error internally, don't expose details to user
+        error_log("Database error: " . $e->getMessage());
+        jsonResponse(false, 'Unable to process your request. Please try again later.', [], 500);
+    }
 } else {
-    echo "Invalid request method.";
+    jsonResponse(false, 'Invalid request method.', [], 405);
 }
 ?>

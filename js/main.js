@@ -102,41 +102,55 @@
     
 })(jQuery);
 
-    document.addEventListener("DOMContentLoaded", function() {
-        const form = document.querySelector("form");
-        
-        form.addEventListener("submit", function(event) {
-            let valid = true;
+// Contact form AJAX submission with improved UX
+document.addEventListener("DOMContentLoaded", function() {
+    const contactForm = document.getElementById('contactForm');
+    
+    if (contactForm) {
+        contactForm.addEventListener("submit", function(event) {
+            event.preventDefault();
             
-            const name = form.querySelector("input[name='your name']");
-            const email = form.querySelector("input[name='emailid']");
-            const mobile = form.querySelector("input[name='mobile no:']");
-            const message = form.querySelector("textarea[name='your message']");
+            const submitBtn = document.getElementById('submitBtn');
+            const formMessage = document.getElementById('formMessage');
+            const formData = new FormData(contactForm);
             
-            if (!name.value.trim()) {
-                valid = false;
-                alert("Please enter your name.");
-            }
+            // Disable button during submission
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
+            formMessage.classList.add('d-none');
             
-            if (!email.value.trim() || !/\S+@\S+\.\S+/.test(email.value)) {
-                valid = false;
-                alert("Please enter a valid email address.");
-            }
-            
-            if (!mobile.value.trim() || isNaN(mobile.value)) {
-                valid = false;
-                alert("Please enter a valid mobile number.");
-            }
-            
-            if (!message.value.trim()) {
-                valid = false;
-                alert("Please enter your message.");
-            }
-            
-            if (!valid) {
-                event.preventDefault();
-            }
+            fetch(contactForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                formMessage.classList.remove('d-none', 'alert-success', 'alert-danger');
+                
+                if (data.success) {
+                    formMessage.classList.add('alert-success');
+                    formMessage.textContent = data.message;
+                    contactForm.reset();
+                } else {
+                    formMessage.classList.add('alert-danger');
+                    formMessage.textContent = data.message || 'An error occurred. Please try again.';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                formMessage.classList.remove('d-none');
+                formMessage.classList.add('alert-danger');
+                formMessage.textContent = 'Unable to connect to server. Please try again later.';
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Send Message';
+            });
         });
-    });
+    }
+});
 
 
